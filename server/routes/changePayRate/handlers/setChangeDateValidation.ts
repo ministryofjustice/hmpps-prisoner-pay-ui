@@ -1,4 +1,4 @@
-import { isBefore, isValid, parse, startOfToday } from 'date-fns'
+import { isAfter, isValid, parse, startOfToday } from 'date-fns'
 
 type SetChangeDateForm = {
   changeDateOption: string
@@ -12,7 +12,7 @@ const errors: { [key: string]: FormError } = {
   },
   MISSING_CHANGE_DATE: {
     href: '#changeDate',
-    text: 'Enter a change date',
+    text: 'Enter or select a date',
   },
   INVALID_CHANGE_DATE: {
     href: '#changeDate',
@@ -20,7 +20,7 @@ const errors: { [key: string]: FormError } = {
   },
   PAST_CHANGE_DATE: {
     href: '#changeDate',
-    text: 'The change date must be today or in the future',
+    text: 'The date the change takes effect must be in the future',
   },
 }
 
@@ -31,8 +31,7 @@ export default function validateForm({ changeDateOption, changeDate }: SetChange
     if (!changeDate?.trim()) return errors.MISSING_CHANGE_DATE
     const parsedDate = parse(changeDate, 'dd/MM/yyyy', new Date())
     if (!isValid(parsedDate)) return errors.INVALID_CHANGE_DATE
-    const today = startOfToday()
-    if (isBefore(parsedDate, today)) return errors.PAST_CHANGE_DATE
+    if (!isAfter(parsedDate, startOfToday())) return errors.PAST_CHANGE_DATE
   }
 
   return null

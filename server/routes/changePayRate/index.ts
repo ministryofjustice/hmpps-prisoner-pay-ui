@@ -21,7 +21,7 @@ export default function Index(services: Services): Router {
   get('/set-change-date', setChangeDateHandler.GET)
   post('/set-change-date', setChangeDateHandler.POST)
 
-  const checkPayRateHandler = new CheckPayRateHandler(services.prisonerPayService)
+  const checkPayRateHandler = new CheckPayRateHandler(services.prisonerPayService, services.orchestratorService)
   get('/check-pay-rate', checkPayRateHandler.GET)
   post('/check-pay-rate', checkPayRateHandler.POST)
 

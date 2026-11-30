@@ -7,16 +7,17 @@ describe('setChangeDateValidation', () => {
 
   describe('validateForm', () => {
     it.each([
-      ['19/03/2026', 'The change date must be today or in the future'],
+      ['19/03/2026', 'The date the change takes effect must be in the future'],
+      ['20/03/2026', 'The date the change takes effect must be in the future'],
       ['31/02/2026', 'Enter a real date'],
       ['abc', 'Enter a real date'],
       ['aa/bb/cccc', 'Enter a real date'],
-      [' ', 'Enter a change date'],
+      [' ', 'Enter or select a date'],
     ])('rejects date %s', (changeDate, text) => {
       expect(validateForm({ changeDateOption: 'other', changeDate })).toEqual({ href: '#changeDate', text })
     })
 
-    it.each([0, 1, 30, 31, 365])('accepts a date %i days from today', days => {
+    it.each([1, 30, 31, 365])('accepts a date %i days from today', days => {
       const changeDate = format(addDays(new Date(), days), 'dd/MM/yyyy')
       expect(validateForm({ changeDateOption: 'other', changeDate })).toBeNull()
     })
@@ -57,7 +58,7 @@ describe('setChangeDateValidation', () => {
 
       expect(result).toEqual({
         href: '#changeDate',
-        text: 'Enter a change date',
+        text: 'Enter or select a date',
       })
     })
 
@@ -66,7 +67,7 @@ describe('setChangeDateValidation', () => {
 
       expect(result).toEqual({
         href: '#changeDate',
-        text: 'Enter a change date',
+        text: 'Enter or select a date',
       })
     })
   })

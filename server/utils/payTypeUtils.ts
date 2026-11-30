@@ -1,4 +1,6 @@
+import { format } from 'date-fns'
 import PayType from '../@types/payTypes'
+import type { PayRate } from '../@types/payOrchestratorAPI/types'
 
 const payTypes = [
   {
@@ -22,4 +24,17 @@ export const getPayTypeBySlug = (slug: string) => {
 
 export const getAllPayTypes = () => {
   return payTypes
+}
+
+export const getCurrentAndScheduledPayRates = (payRates: PayRate[], type: PayType) => {
+  const today = format(new Date(), 'yyyy-MM-dd')
+  const rates = payRates.filter(rate => rate.type === type)
+  const currentRate = rates
+    .filter(rate => rate.startDate <= today)
+    .sort((first, second) => second.startDate.localeCompare(first.startDate))[0]
+  const scheduledRate = rates
+    .filter(rate => rate.startDate > today)
+    .sort((first, second) => first.startDate.localeCompare(second.startDate))[0]
+
+  return { currentRate, scheduledRate }
 }

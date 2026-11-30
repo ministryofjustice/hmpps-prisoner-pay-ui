@@ -1,6 +1,7 @@
 import { Request, Response } from 'express'
-import validateForm from './payAmountValidation'
 import OrchestratorService from '../../../services/orchestratorService'
+import { getCurrentAndScheduledPayRates } from '../../../utils/payTypeUtils'
+import validateForm from './payAmountValidation'
 
 export default class PayAmountHandler {
   constructor(private readonly orchestratorService: OrchestratorService) {}
@@ -11,21 +12,17 @@ export default class PayAmountHandler {
 
   POST = async (req: Request, res: Response) => {
     const { payAmount } = req.body
-    const { payType } = res.locals
-    const { dailyPayAmount, description } = payType
-    const { activeCaseLoadId } = res.locals.user
+    const { payType, user } = res.locals
+    const payRates = await this.orchestratorService.getPayRates(user.activeCaseLoadId)
+    const { currentRate } = getCurrentAndScheduledPayRates(payRates, payType.type)
 
-    const errors = validateForm({ payAmount }, dailyPayAmount, description)
+    const errors = validateForm({ payAmount }, payType.dailyPayAmount, payType.description, currentRate?.rate)
 
     if (errors) {
       return res.render('pages/changePayRate/pay-amount', { errors: [errors], payAmount })
     }
 
-    const payRates = await this.orchestratorService.getPayRates(activeCaseLoadId)
-    const payDetails = payRates.find(rate => rate.type === payType.type)
-
     req.session!.payAmount = payAmount
-    req.session!.payRateId = payDetails.id
 
     return res.redirect('./set-change-date')
   }

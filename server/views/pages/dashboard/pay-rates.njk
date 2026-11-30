@@ -17,26 +17,24 @@
         How much people are automatically paid if they're recorded as being sick, retired or out at hospital.
       </p>
       {% for type in payTypes %}
-        {%
-          set payActions = [
-                          {
-                              href: "../" + type.slug + "/change-pay-rate/pay-amount",
-                              text: "Change",
-                              visuallyHiddenText: "amount",
-                              classes: "govuk-link govuk-link--no-visited-state"
-                          }
-          ]
-        %}
-        {% if type.scheduledRateId %}
+        {% set payValue = (type.currentRate | currencyFromPence) + " per day" %}
+        {% if type.scheduledRate %}
+          {% set payValue = payValue + ", set to change to " + (type.scheduledRate.rate | currencyFromPence) + " from " + (type.scheduledRate.startDate | formatDate) %}
           {%
-            set payActions = payActions.concat([
-                            {
-                                href: "../" + type.slug + "/change-pay-rate/" + type.scheduledRateId + "/cancel-rate-change",
-                                text: "Cancel",
-                                visuallyHiddenText: "change",
-                                classes: "govuk-link govuk-link--no-visited-state"
-                            }
-            ])
+            set payAction = {
+                href: "../" + type.slug + "/change-pay-rate/" + type.scheduledRate.id + "/cancel-rate-change",
+                text: "Cancel change",
+                classes: "govuk-link govuk-link--no-visited-state"
+            }
+          %}
+        {% else %}
+          {%
+            set payAction = {
+                href: "../" + type.slug + "/change-pay-rate/pay-amount",
+                text: "Change",
+                visuallyHiddenText: "amount",
+                classes: "govuk-link govuk-link--no-visited-state"
+            }
           %}
         {% endif %}
         {{
@@ -52,15 +50,15 @@
                       text: "Pay"
                   },
                   value: {
-                      html: (type.currentRate | currencyFromPence) + " per week"
+                      text: payValue
                   },
                   actions: {
-                      items: payActions
+                      items: [payAction]
                   }
               },
               {
                   key: {
-                      text: "People on " + type.description
+                      text: "People on " + (type.description | lower)
                   },
                   value: {
                       text: type.numberOfPrisoners

@@ -1,15 +1,18 @@
 import { Request, Response } from 'express'
 import { format, parse } from 'date-fns'
-import { when } from 'jest-when'
 import CheckPayRateHandler from './checkPayRate'
 import TestData from '../../../testutils/testData'
+import OrchestratorService from '../../../services/orchestratorService'
 import PrisonerPayService from '../../../services/prisonerPayService'
 import * as auditUtils from '../../../utils/auditUtils'
 
 jest.mock('../../../services/prisonerPayService')
+jest.mock('../../../services/orchestratorService')
 jest.mock('../../../utils/auditUtils')
 
 const prisonerPayService = new PrisonerPayService(null)
+const orchestratorService = new OrchestratorService(null)
+const currentRate = TestData.PayRates()[0]
 
 describe('CheckPayRateHandler', () => {
   let handler: CheckPayRateHandler
@@ -17,12 +20,11 @@ describe('CheckPayRateHandler', () => {
   let res: Partial<Response>
 
   beforeEach(() => {
-    handler = new CheckPayRateHandler(prisonerPayService)
+    handler = new CheckPayRateHandler(prisonerPayService, orchestratorService)
     req = {
       session: {
         payAmount: '1.00',
         selectedDate: '15/08/2024',
-        payRateId: 'e6a19788-4f80-4923-8aff-1e5fe26a6139',
       },
     } as Partial<Request>
     res = {
@@ -38,7 +40,8 @@ describe('CheckPayRateHandler', () => {
       redirectWithSuccess: jest.fn(),
     }
 
-    when(prisonerPayService.patchPayRate).calledWith(expect.any(Object)).mockResolvedValue(undefined)
+    jest.mocked(prisonerPayService.patchPayRate).mockClear()
+    jest.mocked(orchestratorService.getPayRates).mockResolvedValue([currentRate])
 
     jest.mocked(auditUtils.auditPageView).mockResolvedValue(undefined)
     jest.mocked(auditUtils.auditPageAction).mockResolvedValue(undefined)
@@ -65,17 +68,35 @@ describe('CheckPayRateHandler', () => {
     ])('sends %s pounds to the API as %i pence', async (payAmount, rate) => {
       req.session!.payAmount = payAmount
       await handler.POST(req as Request, res as Response)
-      expect(prisonerPayService.patchPayRate).toHaveBeenCalledWith(
-        req.session!.payRateId,
-        expect.objectContaining({ rate }),
-      )
+      expect(prisonerPayService.patchPayRate).toHaveBeenCalledWith(currentRate.id, expect.objectContaining({ rate }))
     })
 
     it('should call patchPayRate with correct parameters', async () => {
       await handler.POST(req as Request, res as Response)
 
-      expect(prisonerPayService.patchPayRate).toHaveBeenCalledWith('e6a19788-4f80-4923-8aff-1e5fe26a6139', {
+      expect(prisonerPayService.patchPayRate).toHaveBeenCalledWith(currentRate.id, {
         startDate: '2024-08-15',
+        rate: 100,
+      })
+    })
+
+    it('replaces the scheduled rate for the selected pay type rather than creating another change', async () => {
+      const scheduledRate = { ...currentRate, id: 'scheduled-rate-id', startDate: '2999-01-02' }
+      req.session!.selectedDate = '01/01/2999'
+      jest
+        .mocked(orchestratorService.getPayRates)
+        .mockResolvedValueOnce([
+          { ...scheduledRate, id: 'other-pay-type-id', type: 'SHORT_TERM_SICK', startDate: '2999-01-01' },
+          currentRate,
+          scheduledRate,
+        ])
+
+      await handler.POST(req as Request, res as Response)
+
+      expect(orchestratorService.getPayRates).toHaveBeenCalledWith('MDI')
+      expect(prisonerPayService.patchPayRate).toHaveBeenCalledTimes(1)
+      expect(prisonerPayService.patchPayRate).toHaveBeenCalledWith(scheduledRate.id, {
+        startDate: '2999-01-01',
         rate: 100,
       })
     })

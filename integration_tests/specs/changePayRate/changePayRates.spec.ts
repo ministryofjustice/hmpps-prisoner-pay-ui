@@ -31,8 +31,9 @@ test.describe('Change Pay Rate', () => {
       await page.goto('/pay-rates')
       const payRatesPage = await PayRatesPage.verifyOnPage(page)
       const card = payRatesPage.payTypeSummaryCards.filter({ hasText: type })
-      await expect(card).toContainText('£3.25 per week')
-      await card.locator('a', { hasText: 'Change amount' }).click()
+      await expect(card.getByText('£3.25 per day', { exact: true })).toBeVisible()
+      await expect(card.getByRole('link', { name: 'Cancel change' })).toHaveCount(0)
+      await card.getByRole('link', { name: `Change amount (${type})`, exact: true }).click()
       await expect(page).toHaveURL(new RegExp(`/${slug}/change-pay-rate/pay-amount$`))
 
       const payAmountPage = await PayAmountPage.verifyOnPage(page)

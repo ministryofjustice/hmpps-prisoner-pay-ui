@@ -139,6 +139,29 @@ describe('radio pages rendered with handler values', () => {
     expect(html).not.toContain('govuk-radios__conditional--hidden')
   })
 
+  it.each([
+    { body: {}, field: 'changeDateOption', message: 'Select when you want the change to take effect' },
+    { body: { changeDateOption: 'other', changeDate: '' }, field: 'changeDate', message: 'Enter or select a date' },
+    {
+      body: { changeDateOption: 'other', changeDate: '31/02/2026' },
+      field: 'changeDate',
+      message: 'Enter a real date',
+    },
+    {
+      body: { changeDateOption: 'other', changeDate: '06/01/2026' },
+      field: 'changeDate',
+      message: 'The date the change takes effect must be in the future',
+    },
+  ])('shows "$message" in the change date error summary and beside the field', async ({ body, field, message }) => {
+    req.body = body
+    await new SetChangeDateHandler().POST(req, res)
+    const html = await renderResponse(res)
+
+    expect(html).toContain(`href="#${field}">${message}</a>`)
+    expect(html).toMatch(new RegExp(`id="${field}-error"[^>]*>[^]*?</span>\\s*${message}`))
+    expect(res.redirect).not.toHaveBeenCalled()
+  })
+
   it('keeps the removal date conditional open when a required date is missing', async () => {
     req.body = { removalDateOption: 'other', removalDate: '' }
     await new RemovalDateHandler(orchestrator).POST(req, res)

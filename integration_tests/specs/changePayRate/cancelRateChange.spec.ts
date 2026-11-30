@@ -35,7 +35,10 @@ test.describe('Change Pay Rate', () => {
     await payOverviewPage.changePayRateLink.click()
 
     const payRatesPage = await PayRatesPage.verifyOnPage(page)
-    const cancelLink = payRatesPage.payTypeSummaryCards.locator('a', { hasText: 'Cancel change' })
+    const card = payRatesPage.payTypeSummaryCards.filter({ hasText: type })
+    await expect(card).toContainText('£3.25 per day, set to change to £0.99 from Tuesday, 1 January 2999')
+    await expect(card.getByRole('link', { name: `Change amount (${type})`, exact: true })).toHaveCount(0)
+    const cancelLink = card.getByRole('link', { name: `Cancel change (${type})`, exact: true })
     await expect(cancelLink).toHaveAttribute(
       'href',
       '../long-term-sick/change-pay-rate/f7a138e6-7f9e-4336-8494-890d6b3d0a97/cancel-rate-change',
