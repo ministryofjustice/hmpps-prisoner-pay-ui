@@ -34,6 +34,13 @@ describe('payAmountValidation', () => {
       expect(result).toBeNull()
     })
 
+    it.each(['1', '1.00', '1.004'])('rejects %s when it would leave the current rate unchanged', payAmount => {
+      expect(validateForm({ payAmount }, minimumAmount, payTypeDescription, 100)).toEqual({
+        href: '#payAmount',
+        text: 'The new amount must be different to the current pay rate',
+      })
+    })
+
     it('should return MISSING_PAY_AMOUNT error when payAmount is empty', () => {
       const result = validateForm({ payAmount: '' }, minimumAmount, payTypeDescription)
 

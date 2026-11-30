@@ -50,7 +50,10 @@ describe('PayRatesHandler', () => {
 
       expect(res.render).toHaveBeenCalledWith('pages/dashboard/pay-rates', {
         payTypes: expect.arrayContaining([
-          expect.objectContaining({ currentRate: 99, scheduledRateId: futureRate.id }),
+          expect.objectContaining({
+            currentRate: 99,
+            scheduledRate: { id: futureRate.id, rate: 500, startDate: '2999-01-01' },
+          }),
         ]),
       })
     })
@@ -66,7 +69,6 @@ describe('PayRatesHandler', () => {
           ...payType,
           numberOfPrisoners: records.length,
           currentRate: payType.type === 'LONG_TERM_SICK' ? TestData.PayRate().rate : undefined,
-          scheduledRateId: undefined as string | undefined,
         }
       })
 

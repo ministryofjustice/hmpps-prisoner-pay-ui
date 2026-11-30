@@ -1,6 +1,5 @@
 import { Request, Response } from 'express'
-import { format } from 'date-fns'
-import { getAllPayTypes } from '../../../utils/payTypeUtils'
+import { getAllPayTypes, getCurrentAndScheduledPayRates } from '../../../utils/payTypeUtils'
 import OrchestratorService from '../../../services/orchestratorService'
 import { auditPageView } from '../../../utils/auditUtils'
 import { Page } from '../../../services/auditService'
@@ -13,21 +12,18 @@ export default class PayRatesHandler {
     const payTypes = getAllPayTypes()
     const paySummary = await this.orchestratorService.getUnendedPayStatusPeriods(activeCaseLoadId)
     const payRates = await this.orchestratorService.getPayRates(activeCaseLoadId)
-    const today = format(new Date(), 'yyyy-MM-dd')
     const payTypeData = payTypes.map(payType => {
       const records = paySummary.filter(period => period.type === payType.type)
-      const rates = payRates.filter(rate => rate.type === payType.type)
-      const currentRate = rates
-        .filter(rate => rate.startDate <= today)
-        .sort((a, b) => b.startDate.localeCompare(a.startDate))[0]
-      const scheduledRate = rates
-        .filter(rate => rate.startDate > today)
-        .sort((a, b) => a.startDate.localeCompare(b.startDate))[0]
+      const { currentRate, scheduledRate } = getCurrentAndScheduledPayRates(payRates, payType.type)
       return {
         ...payType,
         numberOfPrisoners: records.length,
         currentRate: currentRate?.rate,
-        scheduledRateId: scheduledRate?.id,
+        scheduledRate: scheduledRate && {
+          id: scheduledRate.id,
+          rate: scheduledRate.rate,
+          startDate: scheduledRate.startDate,
+        },
       }
     })
 
