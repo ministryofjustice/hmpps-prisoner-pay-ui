@@ -16,7 +16,7 @@
     "lint-fix": "eslint . --cache --max-warnings 0 --fix",
     "typecheck": "tsc && tsc -p integration_tests",
     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
-    "test:ci": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand --verbose --forceExit",
+    "test:ci": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand",
     "security_audit": "npx audit-ci --config audit-ci.json",
     "int-test": "npx playwright test",
     "int-test-ui": "npx playwright test --ui",
