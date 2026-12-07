@@ -17,6 +17,7 @@ describe('OrchestratorApiClient', () => {
   })
 
   afterEach(() => {
+    nock.abortPendingRequests()
     nock.cleanAll()
     jest.resetAllMocks()
   })

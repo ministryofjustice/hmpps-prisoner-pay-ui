@@ -18,6 +18,7 @@ describe('PrisonerPayApiClient', () => {
   })
 
   afterEach(() => {
+    nock.abortPendingRequests()
     nock.cleanAll()
     jest.resetAllMocks()
   })
