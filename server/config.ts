@@ -116,6 +116,16 @@ export default {
       },
       agent: buildAgentConfig(Number(get('COMPONENT_TIMEOUT_DEADLINE', 10000))),
     },
+    manageUsersApi: {
+      url: get('MANAGE_USERS_API_URL', 'http://localhost:8088', requiredInProduction),
+      healthPath: '/health/ping',
+      timeout: {
+        // Manage users API often has an internal 5s timeout with retry so we should give the retry a chance to work
+        response: Number(get('MANAGE_USERS_API_TIMEOUT_RESPONSE', 12000)),
+        deadline: Number(get('MANAGE_USERS_API_TIMEOUT_DEADLINE', 12000)),
+      },
+      agent: buildAgentConfig(Number(get('MANAGE_USERS_API_TIMEOUT_RESPONSE', 12000))),
+    },
     prisonApi: {
       url: get('PRISON_API_URL', 'http://localhost:8080', requiredInProduction),
       healthPath: '/health/ping',
