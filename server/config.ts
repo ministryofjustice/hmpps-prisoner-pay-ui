@@ -74,7 +74,6 @@ export default {
         deadline: Number(get('HMPPS_AUTH_TIMEOUT_DEADLINE', 10000)),
       },
       agent: buildAgentConfig(Number(get('HMPPS_AUTH_TIMEOUT_RESPONSE', 10000))),
-      agentConfig: buildAgentConfig(Number(get('HMPPS_AUTH_TIMEOUT_RESPONSE', 10000))),
       authClientId: get('AUTH_CODE_CLIENT_ID', 'clientid', requiredInProduction),
       authClientSecret: get('AUTH_CODE_CLIENT_SECRET', 'clientsecret', requiredInProduction),
       systemClientId: get('CLIENT_CREDS_CLIENT_ID', 'clientid', requiredInProduction),
@@ -88,7 +87,6 @@ export default {
         deadline: Number(get('TOKEN_VERIFICATION_API_TIMEOUT_DEADLINE', 5000)),
       },
       agent: buildAgentConfig(Number(get('TOKEN_VERIFICATION_API_TIMEOUT_RESPONSE', 5000))),
-      agentConfig: buildAgentConfig(Number(get('TOKEN_VERIFICATION_API_TIMEOUT_RESPONSE', 5000))),
       enabled: get('TOKEN_VERIFICATION_ENABLED', 'false') === 'true',
     },
     payOrchestratorApi: {
@@ -99,7 +97,6 @@ export default {
         deadline: Number(get('PAY_ORCHESTRATOR_API_TIMEOUT_DEADLINE', 30000)),
       },
       agent: buildAgentConfig(Number(get('PAY_ORCHESTRATOR_API_TIMEOUT_RESPONSE', 30000))),
-      agentConfig: buildAgentConfig(Number(get('PAY_ORCHESTRATOR_API_TIMEOUT_RESPONSE', 30000))),
     },
     prisonerPayApi: {
       url: get('PRISONER_PAY_API_URL', 'http://localhost:8081', requiredInProduction),
@@ -109,7 +106,6 @@ export default {
         deadline: Number(get('PRISONER_PAY_API_TIMEOUT_DEADLINE', 30000)),
       },
       agent: buildAgentConfig(Number(get('PRISONER_PAY_API_TIMEOUT_RESPONSE', 30000))),
-      agentConfig: buildAgentConfig(Number(get('PRISONER_PAY_API_TIMEOUT_RESPONSE', 30000))),
     },
     componentApi: {
       url: get('COMPONENT_API_URL', 'http://localhost:8099', requiredInProduction),
@@ -119,7 +115,6 @@ export default {
         deadline: Number(get('COMPONENT_TIMEOUT_DEADLINE', 10000)),
       },
       agent: buildAgentConfig(Number(get('COMPONENT_TIMEOUT_DEADLINE', 10000))),
-      agentConfig: buildAgentConfig(Number(get('COMPONENT_TIMEOUT_DEADLINE', 10000))),
     },
     manageUsersApi: {
       url: get('MANAGE_USERS_API_URL', 'http://localhost:8088', requiredInProduction),
@@ -130,7 +125,6 @@ export default {
         deadline: Number(get('MANAGE_USERS_API_TIMEOUT_DEADLINE', 12000)),
       },
       agent: buildAgentConfig(Number(get('MANAGE_USERS_API_TIMEOUT_RESPONSE', 12000))),
-      agentConfig: buildAgentConfig(Number(get('MANAGE_USERS_API_TIMEOUT_RESPONSE', 12000))),
     },
     prisonApi: {
       url: get('PRISON_API_URL', 'http://localhost:8080', requiredInProduction),
@@ -140,7 +134,6 @@ export default {
         deadline: Number(get('PRISON_API_TIMEOUT_DEADLINE', 30000)),
       },
       agent: buildAgentConfig(Number(get('PRISON_API_TIMEOUT_RESPONSE', 30000))),
-      agentConfig: buildAgentConfig(Number(get('PRISON_API_TIMEOUT_RESPONSE', 30000))),
     },
   },
   sqs: {
