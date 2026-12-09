@@ -7,6 +7,7 @@ import prisonApi from '../mockApis/prisonApi'
 import { resetStubs } from '../testUtils'
 import payOrchestratorApi from '../mockApis/payOrchestratorApi'
 import prisonerPayApi from '../mockApis/prisonerPayApi'
+import manageUsersApi from '../mockApis/manageUsersApi'
 
 test.describe('Health', () => {
   test.afterEach(async () => {
@@ -22,6 +23,7 @@ test.describe('Health', () => {
         prisonApi.stubPrisonHealthPing(),
         payOrchestratorApi.stubPayOrchestratorHealthPing(),
         prisonerPayApi.stubPrisonerPayHealthPing(),
+        manageUsersApi.stubManageUsersHealthPing(),
       ])
     })
 
@@ -53,6 +55,7 @@ test.describe('Health', () => {
         prisonApi.stubPrisonHealthPing(),
         payOrchestratorApi.stubPayOrchestratorHealthPing(),
         prisonerPayApi.stubPrisonerPayHealthPing(),
+        manageUsersApi.stubManageUsersHealthPing(),
       ])
     })
 

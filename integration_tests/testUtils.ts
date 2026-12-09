@@ -4,6 +4,7 @@ import hmppsAuth, { type UserToken } from './mockApis/hmppsAuth'
 import { resetStubs } from './mockApis/wiremock'
 import componentsApi from './mockApis/componentsApi'
 import prisonApi from './mockApis/prisonApi'
+import manageUsersApi from './mockApis/manageUsersApi'
 
 export { resetStubs }
 
@@ -28,6 +29,7 @@ export const login = async (
     tokenVerification.stubVerifyToken(active),
     componentsApi.stubFrontendComponents(200, name),
     prisonApi.stubCaseloads(),
+    manageUsersApi.stubUserCaseloads(),
   ])
   await attemptHmppsAuthLogin(page)
 }
