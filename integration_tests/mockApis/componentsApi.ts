@@ -50,7 +50,7 @@ export default {
                   html: templates.render('dpsComponents/header-bar.njk', {
                     isPrisonUser: true,
                     user: { displayName: userName },
-                    name: abbreviatedName(userName),
+                    initialisedName: abbreviatedName(userName),
                     dpsUrl: 'http://localhost:3007',
                   }),
                   css: [],

@@ -9,7 +9,7 @@ export default function setUpCaseLoadData() {
   router.use(
     retrieveCaseLoadData({
       logger,
-      prisonApiConfig: config.apis.prisonApi,
+      manageUsersApiConfig: config.apis.manageUsersApi,
     }),
   )
 
