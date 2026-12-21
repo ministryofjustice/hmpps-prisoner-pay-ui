@@ -137,7 +137,9 @@ export interface paths {
         };
         /**
          * Retrieve a list of pay status periods ordered by start date
-         * @description Requires one of the following roles:
+         * @description Retired periods are temporarily excluded until the orchestration API supports them.
+         *
+         *     Requires one of the following roles:
          *     * ROLE_PRISONER_PAY__PRISONER_PAY_ORCHESTRATOR_API
          */
         get: operations["search"];
@@ -321,7 +323,7 @@ export interface components {
              * @example LONG_TERM_SICK
              * @enum {string}
              */
-            type: "LONG_TERM_SICK" | "SHORT_TERM_SICK";
+            type: "LONG_TERM_SICK" | "SHORT_TERM_SICK" | "RETIRED";
             /**
              * Format: date
              * @description The start date
@@ -330,7 +332,7 @@ export interface components {
             startDate: string;
             /**
              * Format: int32
-             * @description The pay rate in pence per session
+             * @description The pay rate in whole pence: per day for RETIRED, per session for sick pay
              * @example 99
              */
             rate: number;
@@ -375,7 +377,7 @@ export interface components {
             startDate: string;
             /**
              * Format: int32
-             * @description The pay rate in pence per session
+             * @description The pay rate in whole pence: per day for RETIRED, per session for sick pay
              * @example 99
              */
             rate: number;
@@ -403,7 +405,7 @@ export interface components {
              * @example LONG_TERM_SICK
              * @enum {string}
              */
-            type: "LONG_TERM_SICK" | "SHORT_TERM_SICK";
+            type: "LONG_TERM_SICK" | "SHORT_TERM_SICK" | "RETIRED";
             /**
              * Format: date
              * @description The start date
@@ -445,7 +447,7 @@ export interface components {
              * @example LONG_TERM_SICK
              * @enum {string}
              */
-            type: "LONG_TERM_SICK" | "SHORT_TERM_SICK";
+            type: "LONG_TERM_SICK" | "SHORT_TERM_SICK" | "RETIRED";
             /**
              * Format: date
              * @description The start date
@@ -760,7 +762,7 @@ export interface operations {
                  * @description The type of pay status period
                  * @example LONG_TERM_SICK
                  */
-                type?: "LONG_TERM_SICK" | "SHORT_TERM_SICK";
+                type?: "LONG_TERM_SICK" | "SHORT_TERM_SICK" | "RETIRED";
                 /**
                  * @description Whether to return results which are currently active, i.e. the end date is null or not before today
                  * @example true
