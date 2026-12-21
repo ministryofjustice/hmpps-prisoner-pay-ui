@@ -13,9 +13,10 @@ test.describe('Change Pay Rate', () => {
   test.afterEach(async () => {
     await resetStubs()
   })
-  for (const [type, slug, payType] of [
-    ['Long-term sick', 'long-term-sick', 'LONG_TERM_SICK'],
-    ['Short-term sick', 'short-term-sick', 'SHORT_TERM_SICK'],
+  for (const [type, slug, rateId] of [
+    ['Long-term sick', 'long-term-sick', TestData.PayRates()[0].id],
+    ['Short-term sick', 'short-term-sick', 'short-term-rate-id'],
+    ['Retired', 'retired', 'retired-rate-id'],
   ]) {
     test(`Can change the ${type} pay rate`, async ({ page }) => {
       await payOrchestratorApi.stubPayOrchestratorHealthPing()
@@ -23,6 +24,7 @@ test.describe('Change Pay Rate', () => {
       await payOrchestratorApi.stubGetPayRatesByPrison('.*', 200, [
         ...TestData.PayRates(),
         { ...TestData.PayRate(), id: 'short-term-rate-id', type: 'SHORT_TERM_SICK', rate: 325 },
+        { ...TestData.PayRate(), id: 'retired-rate-id', type: 'RETIRED', rate: 325 },
       ])
       await prisonerPayApi.stubPrisonerPayHealthPing()
       await prisonerPayApi.stubPatchPayRate()
@@ -54,9 +56,7 @@ test.describe('Change Pay Rate', () => {
       const requests = await getMatchingRequests({ method: 'PUT', urlPattern: '/prisoner-pay-api/pay-rates/.*' })
       expect(requests.body.requests).toHaveLength(1)
       expect(JSON.parse(requests.body.requests[0].body).rate).toBe(200)
-      expect(requests.body.requests[0].url).toContain(
-        payType === 'SHORT_TERM_SICK' ? 'short-term-rate-id' : TestData.PayRates()[0].id,
-      )
+      expect(requests.body.requests[0].url).toContain(rateId)
       await expect(page.getByText(`You've updated the pay for ${type}.`, { exact: false })).toBeVisible()
     })
   }

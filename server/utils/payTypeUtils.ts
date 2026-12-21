@@ -15,6 +15,12 @@ const payTypes = [
     slug: 'short-term-sick',
     dailyPayAmount: 65,
   },
+  {
+    type: PayType.RETIRED,
+    description: 'Retired',
+    slug: 'retired',
+    dailyPayAmount: 65,
+  },
 ]
 
 // TODO: Change from hardcoded list to handle types from the api.
