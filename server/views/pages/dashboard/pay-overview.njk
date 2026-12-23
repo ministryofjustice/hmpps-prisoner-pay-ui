@@ -13,8 +13,7 @@
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-full">
       <h1 class="govuk-heading-l">{{ payType.description }}</h1>
-      {# Following line needs to be abstracted out when more pay types are added and API is used to get pay types #}
-      <p class="govuk-body">People who have been signed off sick for more than 4 weeks.</p>
+      <p class="govuk-body">{{ payType.summary }}</p>
       <p class="govuk-body">
         They're paid {{ payTypeDescription }} pay of {{ payType.dailyPayAmount | currencyFromPence }} per day
         ({{ weekPay }} per week)
