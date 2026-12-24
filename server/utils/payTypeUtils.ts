@@ -8,18 +8,21 @@ const payTypes = [
     description: 'Long-term sick',
     slug: 'long-term-sick',
     dailyPayAmount: 65,
+    summary: 'People who have been signed off sick for more than 4 weeks.',
   },
   {
     type: PayType.SHORT_TERM_SICK,
     description: 'Short-term sick',
     slug: 'short-term-sick',
     dailyPayAmount: 65,
+    summary: 'People who have been signed off sick for less than 4 weeks.',
   },
   {
     type: PayType.RETIRED,
     description: 'Retired',
     slug: 'retired',
     dailyPayAmount: 65,
+    summary: 'People who are retired from activities due to age or medical retirement.',
   },
 ]
 
