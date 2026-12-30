@@ -29,11 +29,11 @@ describe('Pay overview view', () => {
     },
   ]
 
-  const render = (viewRecords = records): Promise<string> =>
+  const render = (viewRecords = records, payTypeSlug = 'long-term-sick'): Promise<string> =>
     new Promise((resolve, reject) => {
       app.render(
         'pages/dashboard/pay-overview',
-        { payType: getPayTypeBySlug('long-term-sick'), records: viewRecords, NameFormatStyle },
+        { payType: getPayTypeBySlug(payTypeSlug), records: viewRecords, NameFormatStyle },
         (error, html) => {
           if (error) reject(error)
           else resolve(html.replace(/\s+/g, ' ').replace(/\s+>/g, '>'))
@@ -85,5 +85,16 @@ describe('Pay overview view', () => {
     expect(html).toContain('Long-term sick')
     expect(html).toContain('data-qa="pay-overview-table"')
     expect(html).not.toContain('data-qa="prisoner-summary"')
+  })
+
+  it('shows the correct summary text for each pay type', async () => {
+    const longTermSickHtml = await render(records, 'long-term-sick')
+    expect(longTermSickHtml).toContain('People who have been signed off sick for more than 4 weeks.')
+
+    const shortTermSickHtml = await render(records, 'short-term-sick')
+    expect(shortTermSickHtml).toContain('People who have been signed off sick for less than 4 weeks.')
+
+    const retiredHtml = await render(records, 'retired')
+    expect(retiredHtml).toContain('People who are retired from activities due to age or medical retirement.')
   })
 })

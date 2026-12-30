@@ -249,3 +249,68 @@ test.describe('Add prisoner - Long-term sick', () => {
     })
   })
 })
+
+test.describe('Add prisoner - Retired', () => {
+  test.beforeEach(async ({ page }) => {
+    await payOrchestratorApi.stubGetPayStatusPeriods()
+    await payOrchestratorApi.stubSearchPrisoners()
+    await prisonerPayApi.stubPostPayStatusPeriod()
+    await login(page)
+  })
+
+  test.afterEach(async () => {
+    await resetStubs()
+  })
+
+  test('Can add a prisoner to retired and submit the selected dates', async ({ page }) => {
+    const dashboardPage = await DashboardPage.verifyOnPage(page)
+    await dashboardPage.getTypeLink('Retired').click()
+
+    const payOverviewPage = await PayOverviewPage.verifyOnPage(page, 'Retired')
+    await payOverviewPage.addPersonButton.click()
+
+    const addPrisonerPage = await AddPrisonerPage.verifyOnPage(page)
+    await addPrisonerPage.searchBox.fill('A1234BC')
+    await addPrisonerPage.searchButton.click()
+
+    const addPrisonerResultsPage = await AddPrisonerResultsPage.verifyOnPage(page)
+    await addPrisonerResultsPage.page.getByRole('radio', { name: 'Nicaigh Johnustine' }).check()
+    await addPrisonerResultsPage.continueButton.click()
+
+    await expect(
+      page.getByRole('heading', { name: 'When is the first day of Nicaigh Johnustine’s retirement?' }),
+    ).toBeVisible()
+    await page.getByRole('radio', { name: /^Today -/ }).check()
+    await page.getByRole('button', { name: 'Continue' }).click()
+
+    const endDatePage = await EndDatePage.verifyOnPage(page)
+    await expect(endDatePage.header).toHaveText(
+      'Do you want to set how long Nicaigh Johnustine will receive retirement pay for?',
+    )
+    await endDatePage.yesRadio.check()
+    await endDatePage.continueButton.click()
+    await expect(
+      page.getByRole('heading', { name: 'When is the last day Nicaigh Johnustine will receive retirement pay?' }),
+    ).toBeVisible()
+    await endDatePage.endDateInput.fill(format(new Date(), 'dd/MM/yyyy'))
+    await endDatePage.continueButton.click()
+
+    const checkPage = await CheckPage.verifyOnPage(page)
+    await expect(page.locator('.govuk-summary-list')).toContainText('Today')
+    await checkPage.confirmButton.click()
+
+    const confirmedAddPrisonerPage = await ConfirmedAddPrisonerPage.verifyOnPage(page, 'Retirement confirmed')
+    await expect(confirmedAddPrisonerPage.header).toBeVisible()
+    await expect(page.locator('.govuk-panel__body')).toHaveText(
+      'Nicaigh Johnustine (G4529UP) will receive retirement pay from today',
+    )
+
+    const requests = await getMatchingRequests({ method: 'POST', url: '/prisoner-pay-api/pay-status-periods' })
+    expect(requests.body.requests).toHaveLength(1)
+    expect(JSON.parse(requests.body.requests[0].body)).toMatchObject({
+      type: 'RETIRED',
+      startDate: format(new Date(), 'yyyy-MM-dd'),
+      endDate: format(new Date(), 'yyyy-MM-dd'),
+    })
+  })
+})

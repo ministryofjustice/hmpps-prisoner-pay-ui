@@ -4,13 +4,16 @@ import AbstractPage from '../abstractPage'
 export default class ConfirmedAddPrisonerPage extends AbstractPage {
   readonly header: Locator
 
-  private constructor(page: Page) {
+  private constructor(page: Page, heading: string) {
     super(page)
-    this.header = page.locator('h1', { hasText: 'Long-term sick status confirmed' })
+    this.header = page.locator('h1', { hasText: heading })
   }
 
-  static async verifyOnPage(page: Page): Promise<ConfirmedAddPrisonerPage> {
-    const confirmedAddPrisonerPage = new ConfirmedAddPrisonerPage(page)
+  static async verifyOnPage(
+    page: Page,
+    heading = 'Long-term sick status confirmed',
+  ): Promise<ConfirmedAddPrisonerPage> {
+    const confirmedAddPrisonerPage = new ConfirmedAddPrisonerPage(page, heading)
     await expect(confirmedAddPrisonerPage.header).toBeVisible()
     return confirmedAddPrisonerPage
   }
