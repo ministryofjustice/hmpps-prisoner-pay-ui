@@ -99,12 +99,12 @@
     "typescript": "^6.0.3"
   },
   "overrides": {
-    "diff": "9.0.0",
+    "diff": "10.0.1",
     "@opentelemetry/core": "3.2.0",
     "brace-expansion": "5.1.6",
     "qs": "6.17.2",
     "sinon": {
-      "diff": "9.0.0"
+      "diff": "10.0.1"
     }
   },
   "allowScripts": {
